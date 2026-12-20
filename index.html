@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>English & Telugu Dictionary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --te-bg: #ecfdf5;
+      --te-border: #a7f3d0;
+      --te-text: #065f46;
+      --te-label: #047857;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: white;
+      padding: 20px 16px 24px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 4px;
+      font-family: 'Noto Sans Telugu', 'Inter', sans-serif;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: -14px auto 0;
+      padding: 0 14px;
+    }
+
+    .search-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      flex: 2;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .btn-ghost {
+      background: #eff6ff;
+      color: var(--primary);
+      flex: 1;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .status {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    .status.error { color: #b91c1c; }
+
+    .result-section {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 12px;
+    }
+
+    .word-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .word-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .phonetic {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .icon-btn.saved {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .eng-def {
+      margin-top: 10px;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .example {
+      margin-top: 10px;
+      padding-left: 10px;
+      border-left: 3px solid var(--primary);
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .te-card {
+      background: var(--te-bg);
+      border-color: var(--te-border);
+    }
+
+    .te-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--te-label);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: 'Noto Sans Telugu', 'Inter', sans-serif;
+    }
+
+    .te-meaning {
+      margin-top: 8px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--te-text);
+      font-family: 'Noto Sans Telugu', sans-serif;
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .list-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      padding: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .list-item-word {
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .list-item-te {
+      font-family: 'Noto Sans Telugu', sans-serif;
+      font-size: 0.9rem;
+      color: var(--te-label);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>English &amp; Telugu Dictionary</h1>
+    <p>English Meaning • తెలుగు అర్థం</p>
+  </header>
+
+  <div class="container">
+    <div class="search-card">
+      <div class="input-row">
+        <input type="text" id="wordInput" placeholder="Type an English word..." autocomplete="off" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="searchBtn">Search Meaning</button>
+        <button class="btn-ghost" id="randomBtn">Random</button>
+        <button class="btn-secondary" id="clearBtn">Clear</button>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+
+    <div class="status" id="statusMsg"></div>
+
+    <div class="result-section" id="resultSection">
+      <!-- English Meaning Card -->
+      <div class="card">
+        <div class="word-header">
+          <div>
+            <div class="word-title" id="resWord"></div>
+            <div class="phonetic" id="resPhonetic"></div>
+          </div>
+          <div class="icon-actions">
+            <button class="icon-btn" id="speakBtn" title="Pronounce">🔊</button>
+            <button class="icon-btn" id="copyBtn" title="Copy">📋</button>
+            <button class="icon-btn" id="saveBtn" title="Save">☆</button>
+          </div>
+        </div>
+        <span class="badge" id="resPos"></span>
+        <div class="eng-def" id="resEngDef"></div>
+        <div class="example" id="resExample" style="display:none;"></div>
+      </div>
+
+      <!-- Telugu Meaning Card (below English) -->
+      <div class="card te-card">
+        <div class="te-label">Telugu Meaning (తెలుగు అర్థం)</div>
+        <div class="te-meaning" id="resTeMeaning"></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabRecent">Recent</button>
+      <button class="tab-btn" id="tabSaved">Saved Words</button>
+    </div>
+    <div class="list-card" id="listContainer"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SAMPLE_WORDS = ["resilient", "curious", "eloquent", "benevolent", "gratitude", "harmony", "courage", "wisdom"];
+    const wordInput = document.getElementById("wordInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const resultSection = document.getElementById("resultSection");
+    const speakBtn = document.getElementById("speakBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const tabRecent = document.getElementById("tabRecent");
+    const tabSaved = document.getElementById("tabSaved");
+    const listContainer = document.getElementById("listContainer");
+    const toast = document.getElementById("toast");
+
+    let currentData = null;
+    let activeTab = "recent";
+    let recentList = JSON.parse(localStorage.getItem("dict_recent") || "[]");
+    let savedList = JSON.parse(localStorage.getItem("dict_saved") || "[]");
+
+    // Render quick suggestion chips
+    const quickChips = document.getElementById("quickChips");
+    SAMPLE_WORDS.slice(0, 5).forEach(w => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = w;
+      chip.onclick = () => { wordInput.value = w; lookupWord(w); };
+      quickChips.appendChild(chip);
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function setStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.className = isError ? "status error" : "status";
+      statusMsg.style.display = msg ? "block" : "none";
+    }
+
+    async function lookupWord(rawWord) {
+      const word = rawWord.trim().toLowerCase();
+      if (!word) {
+        setStatus("Please enter an English word.", true);
+        return;
+      }
+
+      resultSection.style.display = "none";
+      setStatus("Searching English & Telugu meanings...");
+
+      try {
+        const [engRes, teRes] = await Promise.all([
+          fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`),
+          fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|te`)
+        ]);
+
+        if (!engRes.ok) throw new Error("Word not found");
+
+        const engJson = await engRes.json();
+        const teJson = await teRes.json();
+
+        const entry = engJson[0];
+        const meaningObj = entry.meanings[0];
+        const defObj = meaningObj.definitions[0];
+
+        currentData = {
+          word: entry.word || word,
+          phonetic: entry.phonetic || (entry.phonetics.find(p => p.text)?.text || ""),
+          partOfSpeech: meaningObj.partOfSpeech || "word",
+          englishMeaning: defObj.definition || "No definition available.",
+          example: defObj.example || "",
+          teluguMeaning: (teJson.responseData && teJson.responseData.translatedText) || "తెలుగు అర్థం అందుబాటులో లేదు"
+        };
+
+        renderResult(currentData);
+        addToRecent(currentData);
+        setStatus("");
+      } catch (err) {
+        setStatus(`Could not find "${word}". Please check the spelling or internet connection.`, true);
+      }
+    }
+
+    function renderResult(data) {
+      document.getElementById("resWord").textContent = data.word;
+      document.getElementById("resPhonetic").textContent = data.phonetic;
+      document.getElementById("resPos").textContent = data.partOfSpeech;
+      document.getElementById("resEngDef").textContent = data.englishMeaning;
+
+      const exEl = document.getElementById("resExample");
+      if (data.example) {
+        exEl.textContent = `"${data.example}"`;
+        exEl.style.display = "block";
+      } else {
+        exEl.style.display = "none";
+      }
+
+      document.getElementById("resTeMeaning").textContent = data.teluguMeaning;
+      updateSaveButton();
+      resultSection.style.display = "block";
+    }
+
+    function updateSaveButton() {
+      if (!currentData) return;
+      const isSaved = savedList.some(item => item.word === currentData.word);
+      saveBtn.textContent = isSaved ? "★" : "☆";
+      saveBtn.classList.toggle("saved", isSaved);
+    }
+
+    function addToRecent(data) {
+      recentList = [data, ...recentList.filter(i => i.word !== data.word)].slice(0, 15);
+      localStorage.setItem("dict_recent", JSON.stringify(recentList));
+      if (activeTab === "recent") renderList();
+    }
+
+    function renderList() {
+      const items = activeTab === "recent" ? recentList : savedList;
+      if (items.length === 0) {
+        listContainer.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:12px;font-size:0.88rem;">No ${activeTab} words yet.</div>`;
+        return;
+      }
+      listContainer.innerHTML = "";
+      items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<span class="list-item-word">${item.word}</span><span class="list-item-te">${item.teluguMeaning}</span>`;
+        row.onclick = () => {
+          wordInput.value = item.word;
+          currentData = item;
+          renderResult(item);
+          setStatus("");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        listContainer.appendChild(row);
+      });
+    }
+
+    // Events
+    searchBtn.onclick = () => lookupWord(wordInput.value);
+    wordInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") lookupWord(wordInput.value);
+    });
+
+    randomBtn.onclick = () => {
+      const w = SAMPLE_WORDS[Math.floor(Math.random() * SAMPLE_WORDS.length)];
+      wordInput.value = w;
+      lookupWord(w);
+    };
+
+    clearBtn.onclick = () => {
+      wordInput.value = "";
+      resultSection.style.display = "none";
+      setStatus("");
+      wordInput.focus();
+    };
+
+    speakBtn.onclick = () => {
+      if (!currentData || !("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(currentData.word);
+      u.lang = "en-US";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    };
+
+    copyBtn.onclick = async () => {
+      if (!currentData) return;
+      const text = `${currentData.word}\nEnglish: ${currentData.englishMeaning}\nTelugu: ${currentData.teluguMeaning}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied to clipboard!");
+      } catch {
+        showToast("Copy not supported on this device.");
+      }
+    };
+
+    saveBtn.onclick = () => {
+      if (!currentData) return;
+      const exists = savedList.some(i => i.word === currentData.word);
+      if (exists) {
+        savedList = savedList.filter(i => i.word !== currentData.word);
+        showToast("Removed from saved");
+      } else {
+        savedList = [currentData, ...savedList];
+        showToast("Saved word!");
+      }
+      localStorage.setItem("dict_saved", JSON.stringify(savedList));
+      updateSaveButton();
+      if (activeTab === "saved") renderList();
+    };
+
+    tabRecent.onclick = () => {
+      activeTab = "recent";
+      tabRecent.classList.add("active");
+      tabSaved.classList.remove("active");
+      renderList();
+    };
+
+    tabSaved.onclick = () => {
+      activeTab = "saved";
+      tabSaved.classList.add("active");
+      tabRecent.classList.remove("active");
+      renderList();
+    };
+
+    renderList();
+  </script>
+</body>
+</html>
