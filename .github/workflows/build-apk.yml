@@ -29,7 +29,7 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "TeluguDictionary" "com.example.telugudictionary" --web-dir=www
           npx cap add android
-          npx cap copy
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
