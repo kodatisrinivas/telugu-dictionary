@@ -23,6 +23,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          if [ -f index.html ]; then cp index.html www/index.html; fi
+
       - name: Initialize Capacitor & Build APK
         run: |
           rm -rf android node_modules package.json package-lock.json capacitor.config.json
